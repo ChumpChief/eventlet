@@ -1,4 +1,6 @@
-module.exports = async ({github, context, core, exec}, { releaseNotes }, { tagName }) => {
+// SPDX-License-Identifier: Unlicense
+
+export default async ({ github, context }, { releaseNotes }, { tagName }) => {
     console.log("Getting latest release...");
     let isLatest = true;
     try {
@@ -9,19 +11,19 @@ module.exports = async ({github, context, core, exec}, { releaseNotes }, { tagNa
         const latestReleaseTag = latestRelease.tag_name;
         const latestReleaseVersionParsed = latestReleaseTag.match(/^v(\d+)\.(\d+)\.(\d+)$/);
         const latestReleaseVersionInfo = {
-            major: latestReleaseVersionParsed[1],
-            minor: latestReleaseVersionParsed[2],
-            patch: latestReleaseVersionParsed[3],
+            major: Number(latestReleaseVersionParsed[1]),
+            minor: Number(latestReleaseVersionParsed[2]),
+            patch: Number(latestReleaseVersionParsed[3]),
         };
         const newReleaseVersionParsed = tagName.match(/^v(\d+)\.(\d+)\.(\d+)$/);
         const newReleaseVersionInfo = {
-            major: newReleaseVersionParsed[1],
-            minor: newReleaseVersionParsed[2],
-            patch: newReleaseVersionParsed[3],
+            major: Number(newReleaseVersionParsed[1]),
+            minor: Number(newReleaseVersionParsed[2]),
+            patch: Number(newReleaseVersionParsed[3]),
         };
-        isLatest = newReleaseVersionInfo.major > latestReleaseVersionInfo.major
-            || newReleaseVersionInfo.major === latestReleaseVersionInfo.major && newReleaseVersionInfo.minor > latestReleaseVersionInfo.minor
-            || newReleaseVersionInfo.major === latestReleaseVersionInfo.major && newReleaseVersionInfo.minor === latestReleaseVersionInfo.minor && newReleaseVersionInfo.patch > latestReleaseVersionInfo.patch;
+        isLatest = (newReleaseVersionInfo.major > latestReleaseVersionInfo.major)
+            || (newReleaseVersionInfo.major === latestReleaseVersionInfo.major && newReleaseVersionInfo.minor > latestReleaseVersionInfo.minor)
+            || (newReleaseVersionInfo.major === latestReleaseVersionInfo.major && newReleaseVersionInfo.minor === latestReleaseVersionInfo.minor && newReleaseVersionInfo.patch > latestReleaseVersionInfo.patch);
     } catch (error) {
         // Unfortunately, getLatestRelease gives a 404 error when no releases exist, so we'll just suppress that.
         // TODO: See if there's a way to distinguish normal 404 errors from the no releases case.
@@ -35,9 +37,11 @@ module.exports = async ({github, context, core, exec}, { releaseNotes }, { tagNa
     await github.rest.repos.createRelease({
         owner: context.repo.owner,
         repo: context.repo.repo,
+        // eslint-disable-next-line camelcase -- GitHub API field name
         tag_name: tagName,
         name: tagName,
         body: releaseNotes,
+        // eslint-disable-next-line camelcase -- GitHub API field name
         make_latest: isLatest.toString(),
     });
 };

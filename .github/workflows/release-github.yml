@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Unlicense
+
 # Workflow assumes:
 # - Repository variables and secrets:
 #   - vars.CHUMPCHIEF_RELEASE_BOT_APP_ID
@@ -35,13 +37,13 @@ jobs:
     steps:
       - name: Generate app token
         id: generate_app_token
-        uses: actions/create-github-app-token@v1
+        uses: actions/create-github-app-token@v3.3.0
         with:
-          app-id: ${{ vars.CHUMPCHIEF_RELEASE_BOT_APP_ID }}
+          client-id: ${{ vars.CHUMPCHIEF_RELEASE_BOT_APP_ID }}
           private-key: ${{ secrets.CHUMPCHIEF_RELEASE_BOT_APP_PRIVATE_KEY }}
       - name: Lock branch
         id: lock_branch
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9.0.0
         with:
           github-token: ${{ steps.generate_app_token.outputs.token }}
           result-encoding: string
@@ -63,31 +65,27 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
-      - name: Node setup
-        uses: actions/setup-node@v4
+        uses: actions/checkout@v7.0.1
+      - name: pnpm and Node setup
+        uses: pnpm/setup@v3.1.2
         with:
-          node-version: 22
-      - name: pnpm setup
-        uses: pnpm/action-setup@v3
-        with:
-          version: 10
+          install: false
       - name: Install dependencies
         run: |
           pnpm i
       - name: Generate app token
         id: generate_app_token
-        uses: actions/create-github-app-token@v1
+        uses: actions/create-github-app-token@v3.3.0
         with:
-          app-id: ${{ vars.CHUMPCHIEF_RELEASE_BOT_APP_ID }}
+          client-id: ${{ vars.CHUMPCHIEF_RELEASE_BOT_APP_ID }}
           private-key: ${{ secrets.CHUMPCHIEF_RELEASE_BOT_APP_PRIVATE_KEY }}
       - name: Create bump branch
         id: create_bump_branch
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9.0.0
         with:
           github-token: ${{ steps.generate_app_token.outputs.token }}
           script: |
-            const script = require(".github/workflows/scripts/createBumpBranch.cjs");
+            const { default: script } = await import("${{ github.workspace }}/.github/workflows/scripts/createBumpBranch.mjs");
             return script({ github, context, core, exec }, ${{ inputs.dryRun }});
 
   create_bump_pr:
@@ -100,21 +98,21 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
       - name: Generate app token
         id: generate_app_token
-        uses: actions/create-github-app-token@v1
+        uses: actions/create-github-app-token@v3.3.0
         with:
-          app-id: ${{ vars.CHUMPCHIEF_RELEASE_BOT_APP_ID }}
+          client-id: ${{ vars.CHUMPCHIEF_RELEASE_BOT_APP_ID }}
           private-key: ${{ secrets.CHUMPCHIEF_RELEASE_BOT_APP_PRIVATE_KEY }}
       # TODO: Use fewer external scripts to avoid requiring checkout?
       - name: Create bump PR
         id: create_bump_pr
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9.0.0
         with:
           github-token: ${{ steps.generate_app_token.outputs.token }}
           script: |
-            const script = require(".github/workflows/scripts/createBumpPR.cjs");
+            const { default: script } = await import("${{ github.workspace }}/.github/workflows/scripts/createBumpPR.mjs");
             return script({ github, context, core, exec }, ${{ needs.create_bump_branch.outputs.bumpBranchInfo }}, ${{ inputs.dryRun }});
 
   wait_for_pr_merge:
@@ -126,14 +124,14 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
       # TODO: Also wait for CI of the merged PR to finish successfully?
       - name: Wait for PR merge
         id: wait_for_pr_merge
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9.0.0
         with:
           script: |
-            const script = require(".github/workflows/scripts/waitForPRMerge.cjs");
+            const { default: script } = await import("${{ github.workspace }}/.github/workflows/scripts/waitForPRMerge.mjs");
             return script({ github, context, core, exec }, ${{ needs.create_bump_pr.outputs.bumpPrInfo }});
 
   # TODO: Ensure this runs even if earlier steps fail?
@@ -144,12 +142,12 @@ jobs:
     steps:
       - name: Generate app token
         id: generate_app_token
-        uses: actions/create-github-app-token@v1
+        uses: actions/create-github-app-token@v3.3.0
         with:
-          app-id: ${{ vars.CHUMPCHIEF_RELEASE_BOT_APP_ID }}
+          client-id: ${{ vars.CHUMPCHIEF_RELEASE_BOT_APP_ID }}
           private-key: ${{ secrets.CHUMPCHIEF_RELEASE_BOT_APP_PRIVATE_KEY }}
       - name: Unlock branch
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9.0.0
         with:
           github-token: ${{ steps.generate_app_token.outputs.token }}
           script: |
@@ -165,22 +163,22 @@ jobs:
       tagInfo: ${{ steps.create_tag.outputs.result }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
         with:
           ref: ${{ needs.wait_for_pr_merge.outputs.mergeInfo.mergeCommitSha }}
       - name: Generate app token
         id: generate_app_token
-        uses: actions/create-github-app-token@v1
+        uses: actions/create-github-app-token@v3.3.0
         with:
-          app-id: ${{ vars.CHUMPCHIEF_RELEASE_BOT_APP_ID }}
+          client-id: ${{ vars.CHUMPCHIEF_RELEASE_BOT_APP_ID }}
           private-key: ${{ secrets.CHUMPCHIEF_RELEASE_BOT_APP_PRIVATE_KEY }}
       - name: Create tag
         id: create_tag
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9.0.0
         with:
           github-token: ${{ steps.generate_app_token.outputs.token }}
           script: |
-            const script = require(".github/workflows/scripts/createTag.cjs");
+            const { default: script } = await import("${{ github.workspace }}/.github/workflows/scripts/createTag.mjs");
             return script({ github, context, core, exec }, ${{ needs.create_bump_branch.outputs.bumpBranchInfo }}, ${{ needs.wait_for_pr_merge.outputs.mergeInfo }});
 
   create_release:
@@ -189,19 +187,19 @@ jobs:
     needs: [create_bump_branch, create_tag]
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
         with:
           ref: ${{ needs.create_tag.outputs.tagInfo.tagName }}
       - name: Generate app token
         id: generate_app_token
-        uses: actions/create-github-app-token@v1
+        uses: actions/create-github-app-token@v3.3.0
         with:
-          app-id: ${{ vars.CHUMPCHIEF_RELEASE_BOT_APP_ID }}
+          client-id: ${{ vars.CHUMPCHIEF_RELEASE_BOT_APP_ID }}
           private-key: ${{ secrets.CHUMPCHIEF_RELEASE_BOT_APP_PRIVATE_KEY }}
       - name: Create release
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9.0.0
         with:
           github-token: ${{ steps.generate_app_token.outputs.token }}
           script: |
-            const script = require(".github/workflows/scripts/createRelease.cjs");
+            const { default: script } = await import("${{ github.workspace }}/.github/workflows/scripts/createRelease.mjs");
             return script({ github, context, core, exec }, ${{ needs.create_bump_branch.outputs.bumpBranchInfo }}, ${{ needs.create_tag.outputs.tagInfo }});

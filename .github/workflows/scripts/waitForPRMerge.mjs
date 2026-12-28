@@ -1,20 +1,23 @@
+// SPDX-License-Identifier: Unlicense
+
 const maxWaitTimeMs = 10 * 60 * 1000; // 10 minutes
 const checkFrequencySeconds = 5;
-module.exports = async ({github, context, core, exec}, { prNumber }) => {
+export default async ({ github, context }, { prNumber }) => {
     const timeoutTime = Date.now() + maxWaitTimeMs;
-    console.log(`${new Date().toLocaleString()}: Waiting for bump PR #${ prNumber } to be merged, will give up at ${ new Date(timeoutTime).toLocaleString() }`);
+    console.log(`${ new Date().toLocaleString() }: Waiting for bump PR #${ prNumber } to be merged, will give up at ${ new Date(timeoutTime).toLocaleString() }`);
 
     while (Date.now() < timeoutTime) {
         // Get the PR so we can check its state
         const { data: pullRequest } = await github.rest.pulls.get({
             owner: context.repo.owner,
             repo: context.repo.repo,
+            // eslint-disable-next-line camelcase -- GitHub API field name
             pull_number: prNumber,
         });
 
         // If the PR was merged, we're done waiting and can return
         if (pullRequest.merged) {
-            console.log(`${new Date().toLocaleString()}: PR merged!  Commit: ${ pullRequest.merge_commit_sha }`);
+            console.log(`${ new Date().toLocaleString() }: PR merged!  Commit: ${ pullRequest.merge_commit_sha }`);
             return {
                 mergeCommitSha: pullRequest.merge_commit_sha,
             };
@@ -26,7 +29,7 @@ module.exports = async ({github, context, core, exec}, { prNumber }) => {
         }
 
         // Otherwise the PR is still open and we should keep checking
-        console.log(`${new Date().toLocaleString()}: PR #${ prNumber } still open, waiting ${ checkFrequencySeconds } seconds...`);
+        console.log(`${ new Date().toLocaleString() }: PR #${ prNumber } still open, waiting ${ checkFrequencySeconds } seconds...`);
         await new Promise((resolve) => {
             setTimeout(() => {
                 resolve();

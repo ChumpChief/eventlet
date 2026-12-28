@@ -1,12 +1,31 @@
-module.exports = async ({github, context, core, exec}, dryRun) => {
+// SPDX-License-Identifier: Unlicense
+
+import { readFile } from "node:fs/promises";
+
+export default async ({ context, exec }, dryRun) => {
     if (!context.ref.includes("refs/heads/")) {
         throw new Error("Expected a branch!");
     }
     const baseBranchName = context.ref.replace("refs/heads/", "");
     const bumpBranchName = `bump/${ baseBranchName }${ dryRun ? "-DO_NOT_MERGE" : "" }`;
 
+    // Fail early, before creating the bump branch, if there is nothing to release.
+    // (changesets v3: `changeset version` exits 1 when no changesets are pending, but
+    // exit 1 is also used for all other failures, so check for changeset files up front
+    // instead of trying to interpret the exit code.)
+    const { stdout: changesetFiles } = await exec.getExecOutput("git", ["ls-files", "--", ".changeset/"]);
+    // (Exclude README.md: `changeset init` in a derived repo tracks
+    // .changeset/README.md, which is not a changeset.)
+    const hasChangesets = changesetFiles.split("\n").some((line) => {
+        const name = line.trim();
+        return name.endsWith(".md") && !name.endsWith("README.md");
+    });
+    if (!hasChangesets) {
+        throw new Error(`No unreleased changesets on ${ baseBranchName }; nothing to release. Add changesets and re-run this workflow.`);
+    }
+
     // Check if the bump branch already exists
-    const branchExists = (await exec.exec("git show-ref",  ["--quiet", `refs/heads/${ bumpBranchName }`], { ignoreReturnCode: true })) === 0;
+    const branchExists = (await exec.exec("git show-ref", ["--quiet", `refs/heads/${ bumpBranchName }`], { ignoreReturnCode: true })) === 0;
     // TODO: Maybe don't permit proceeding if the branch exists?  Definitely not in dry-run mode.
     if (branchExists) {
         // Check out the existing bump branch and reset it to the latest head
@@ -20,47 +39,26 @@ module.exports = async ({github, context, core, exec}, dryRun) => {
     }
 
     console.log("Bumping the version...");
-    // TODO: Some reasonable behavior if there are no new changesets, exit safely and quietly?
+    // Note: the no-changesets case is handled by the pre-check above; any failure here
+    // is a real error and should fail the job (changesets v3 exits 1 in both cases).
     await exec.exec("pnpm changeset version");
 
     // Commmit changes
     console.log("Committing the bump...");
     await exec.exec("git add", ["."]);
-    await exec.exec("git config", ["--global", "user.name", '"chumpchief-release-bot[bot]"']);
-    await exec.exec("git config", ["--global", "user.email", '"166319868+chumpchief-release-bot[bot]@users.noreply.github.com"']);
+    await exec.exec("git config", ["--global", "user.name", "chumpchief-release-bot[bot]"]);
+    await exec.exec("git config", ["--global", "user.email", "166319868+chumpchief-release-bot[bot]@users.noreply.github.com"]);
     await exec.exec("git commit", ["-m", `Version bump on ${ baseBranchName }`]);
 
-    let diffOutput = "";
-    await exec.exec(
+    const { stdout: diffOutput } = await exec.getExecOutput(
         "git diff-tree",
         ["--no-commit-id", "--name-only", "-r", "HEAD", "--", "./**/package.json"],
-        {
-            listeners: {
-                stdout: (data) => {
-                    diffOutput += data.toString();
-                },
-            },
-        },
     );
     const packageJsonsChanged = diffOutput.trim().split("\n");
     console.log("Changed package JSONS:");
     console.log(packageJsonsChanged);
 
-    const readJsonableFile = async (filePath) => {
-        let fileText = "";
-        await exec.exec(
-            "cat",
-            [filePath],
-            {
-                listeners: {
-                    stdout: (data) => {
-                        fileText += data.toString();
-                    },
-                },
-            },
-        );
-        return JSON.parse(fileText);
-    };
+    const readJsonableFile = async (filePath) => JSON.parse(await readFile(filePath, "utf8"));
     console.log(`Getting version number from ${ packageJsonsChanged[0] }`);
     const newVersionNumber = (await readJsonableFile(packageJsonsChanged[0])).version;
     console.log(`Version number: ${ newVersionNumber }`);

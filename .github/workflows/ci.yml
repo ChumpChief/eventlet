@@ -1,8 +1,10 @@
+# SPDX-License-Identifier: Unlicense
+
 name: CI
 
 on:
   push:
-    branches: [ "main" ]
+    branches: ["main"]
   pull_request:
     types:
       - opened
@@ -10,7 +12,15 @@ on:
       - reopened
       - ready_for_review
 
+  # eslint-disable-next-line yml/no-empty-mapping-value -- workflow_dispatch has no value
   workflow_dispatch:
+
+concurrency:
+  # For PRs, group by ref so newer pushes cancel in-flight runs.  For other
+  # events (e.g. pushes to main), append the run id so every run gets its own
+  # group and runs complete concurrently, preserving the full run history.
+  group: ${{ github.workflow }}-${{ github.ref }}${{ github.event_name != 'pull_request' && format('-{0}', github.run_id) || '' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   ci-validation:
@@ -19,17 +29,16 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
 
-      - name: Node setup
-        uses: actions/setup-node@v4
+      - name: pnpm and Node setup
+        uses: pnpm/setup@v3.1.2
         with:
-          node-version: 22
-
-      - name: pnpm setup
-        uses: pnpm/action-setup@v3
-        with:
-          version: 10
+          install: false
+          cache: true
+          # Only main writes the store cache; other branches restore from it
+          # without adding write surface or racing on the cache.
+          save-cache: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Install dependencies
         run: |

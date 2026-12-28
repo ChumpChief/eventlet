@@ -1,4 +1,6 @@
-module.exports = async ({github, context, core, exec}, { baseBranchName, bumpBranchName, releaseNotes }, dryRun) => {
+// SPDX-License-Identifier: Unlicense
+
+export default async ({ github, context }, { baseBranchName, bumpBranchName, releaseNotes }, dryRun) => {
     // Check if the bump PR already exists
     const { data: existingPullRequests } = await github.rest.pulls.list({
         owner: context.repo.owner,
@@ -26,15 +28,14 @@ module.exports = async ({github, context, core, exec}, { baseBranchName, bumpBra
             draft: dryRun,
         });
 
-        console.log(`Opened PR #${newPullRequest.number}`);
+        console.log(`Opened PR #${ newPullRequest.number }`);
         return {
             prNumber: newPullRequest.number,
         };
-    } else {
-        // Do nothing, reuse the existing PR
-        console.log(`Bump PR #${ existingPullRequests[0].number } is already open for branch ${ baseBranchName }`)
-        return {
-            prNumber: existingPullRequests[0].number,
-        };
     }
+    // Do nothing, reuse the existing PR
+    console.log(`Bump PR #${ existingPullRequests[0].number } is already open for branch ${ baseBranchName }`);
+    return {
+        prNumber: existingPullRequests[0].number,
+    };
 };

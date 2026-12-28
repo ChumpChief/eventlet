@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Unlicense
+
 # Workflow assumes:
 # - Repository variables and secrets:
 #   - secrets.NPM_AUTH_TOKEN
@@ -36,24 +38,20 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
         with:
           ref: ${{ inputs.releaseTag }}
-      - name: Node setup
-        uses: actions/setup-node@v4
+      - name: pnpm and Node setup
+        uses: pnpm/setup@v3.1.2
         with:
-          node-version: 22
-      - name: pnpm setup
-        uses: pnpm/action-setup@v3
-        with:
-          version: 10
+          install: false
       - name: Install dependencies
         run: |
           pnpm i
       # We don't need to run CI prior to computing dist tags, we'll do that in the publish step
       - name: Compute dist tags
         id: compute_dist_tags
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9.0.0
         with:
           script: |
             const fs = require("fs");
@@ -86,15 +84,15 @@ jobs:
                 }
                 const latestPackageVersionParsed = latestPackageVersion.match(/^(\d+)\.(\d+)\.(\d+)$/);
                 const latestPackageVersionInfo = {
-                    major: latestPackageVersionParsed[1],
-                    minor: latestPackageVersionParsed[2],
-                    patch: latestPackageVersionParsed[3],
+                    major: Number(latestPackageVersionParsed[1]),
+                    minor: Number(latestPackageVersionParsed[2]),
+                    patch: Number(latestPackageVersionParsed[3]),
                 };
                 const packageToPublishVersionParsed = packageToPublish.version.match(/^(\d+)\.(\d+)\.(\d+)$/);
                 const packageToPublishVersionInfo = {
-                    major: packageToPublishVersionParsed[1],
-                    minor: packageToPublishVersionParsed[2],
-                    patch: packageToPublishVersionParsed[3],
+                    major: Number(packageToPublishVersionParsed[1]),
+                    minor: Number(packageToPublishVersionParsed[2]),
+                    patch: Number(packageToPublishVersionParsed[3]),
                 };
                 if (
                     packageToPublishVersionInfo.major > latestPackageVersionInfo.major
@@ -119,18 +117,13 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
         with:
           ref: ${{ inputs.releaseTag }}
-      - name: Node setup
-        uses: actions/setup-node@v4
+      - name: pnpm and Node setup
+        uses: pnpm/setup@v3.1.2
         with:
-          node-version: 20
-          registry-url: "https://registry.npmjs.org/"
-      - name: pnpm setup
-        uses: pnpm/action-setup@v3
-        with:
-          version: 9
+          install: false
       # We need to install and run CI to generate the content that will go into the package.
       # Doesn't hurt to have an extra layer of validation before publishing too.
       - name: Install dependencies
@@ -142,9 +135,21 @@ jobs:
           pnpm run ci
       - name: Publish to NPM${{ inputs.dryRun && ' (dry run)' || '' }}
         id: publish_to_npm
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9.0.0
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_AUTH_TOKEN }}
+          # Configure registry auth for pnpm.  The registry-wide "@" entry
+          # applies the token to all packages regardless of scope, so this
+          # stays generic for reuse in other projects.  Note that pnpm ignores
+          # NODE_AUTH_TOKEN unless a registry is configured in a user-level
+          # .npmrc, and pnpm >= 11.10 is required for _auth.
+          pnpm_config__auth: |
+            {
+              "https://registry.npmjs.org": {
+                "@": {
+                  "authToken": ${{ toJSON(secrets.NPM_AUTH_TOKEN) }}
+                }
+              }
+            }
         with:
           script: |
             const { versionedLatestTag } = ${{ needs.compute_dist_tags.outputs.computedDistTags }}
@@ -160,9 +165,17 @@ jobs:
             }
       - name: Add latest tags${{ inputs.dryRun && ' (dry run)' || '' }}
         id: add_latest_tags
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9.0.0
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_AUTH_TOKEN }}
+          # Same auth config as the publish step; pnpm dist-tag needs it too.
+          pnpm_config__auth: |
+            {
+              "https://registry.npmjs.org": {
+                "@": {
+                  "authToken": ${{ toJSON(secrets.NPM_AUTH_TOKEN) }}
+                }
+              }
+            }
         with:
           script: |
             const { packagesToPublish } = ${{ needs.compute_dist_tags.outputs.computedDistTags }}
@@ -182,7 +195,7 @@ jobs:
             } else {
                 console.log("Adding latest tags...")
                 for (const newLatestPackage of newLatestPackages) {
-                    await exec.exec("pnpm dist-tag add", [newLatestPackage, "--tag", "latest"]);
+                    await exec.exec("pnpm dist-tag add", [newLatestPackage, "latest"]);
                 }
             }
 
@@ -194,7 +207,7 @@ jobs:
     steps:
       - name: Update Github release
         id: update_github_release
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9.0.0
         with:
           script: |
             const dryRun = ${{ inputs.dryRun }} === true;
