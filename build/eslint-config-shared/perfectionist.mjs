@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Unlicense
+
 import pluginPerfectionist from "eslint-plugin-perfectionist";
 
 export const perfectionistConfigs = [
@@ -5,12 +7,23 @@ export const perfectionistConfigs = [
     {
         rules: {
             // "perfectionist/sort-array-includes": "error",
+            // "perfectionist/sort-arrays": "error",
             "perfectionist/sort-classes": "off",
+            // "perfectionist/sort-constructor-parameters": "error",
             // "perfectionist/sort-decorators": "error",
             // "perfectionist/sort-enums": "error",
+            // "perfectionist/sort-export-attributes": "error",
             // "perfectionist/sort-exports": "error",
             // "perfectionist/sort-heritage-clauses": "error",
-            // "perfectionist/sort-imports": "error",
+            // "perfectionist/sort-import-attributes": "error",
+            "perfectionist/sort-imports": [
+                "error",
+                {
+                    groups: ["builtin", "external", "parent", "sibling"],
+                    order: "asc",
+                    type: "natural",
+                },
+            ],
             // "perfectionist/sort-interfaces": "error",
             "perfectionist/sort-intersection-types": "off",
             "perfectionist/sort-jsx-props": "off",
