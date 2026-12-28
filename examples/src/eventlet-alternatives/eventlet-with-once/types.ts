@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Unlicense
+
 /**
  * The untyped listener is the least-constrained listener type Eventlet will accept.  Prefer to define a strict listener type.
  */

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Unlicense
+
 import type { FC } from "react";
 
 import type { ObservableColor } from "../model/index.js";

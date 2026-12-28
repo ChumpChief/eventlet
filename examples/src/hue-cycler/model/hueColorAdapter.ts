@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Unlicense
+
 import { Emitter, Eventlet } from "eventlet";
 
 import { ObservableHue } from "./hueCycler.js";

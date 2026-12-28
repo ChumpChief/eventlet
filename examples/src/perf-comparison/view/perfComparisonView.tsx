@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Unlicense
+
 import { type FC, useState } from "react";
 
 import { PerfComparison } from "../model/index.js";

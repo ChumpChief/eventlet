@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Unlicense
+
 /**
  * Listener functions must adhere to this format.
  */

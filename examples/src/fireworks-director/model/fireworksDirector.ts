@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Unlicense
+
 import { Emitter, Eventlet } from "eventlet";
 
 // Width of canvas, just using a const for now, maybe take as an argument to FireworksDirector later.

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Unlicense
+
 import { createRoot } from "react-dom/client";
 
 import { ExampleListView } from "./exampleListView.js";

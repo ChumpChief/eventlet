@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Unlicense
+
 import type { FC } from "react";
 
 export const ExampleListView: FC = () => (

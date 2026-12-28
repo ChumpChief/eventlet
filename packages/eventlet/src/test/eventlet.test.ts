@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Unlicense
+
 import { beforeEach, describe, expect, jest, test } from "@jest/globals";
 
 import { Eventlet } from "../index.js";

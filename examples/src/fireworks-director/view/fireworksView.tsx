@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Unlicense
+
 import { type FC, useCallback, useEffect, useRef, useState } from "react";
 
 import { Firework, FireworksDirector } from "../model/index.js";

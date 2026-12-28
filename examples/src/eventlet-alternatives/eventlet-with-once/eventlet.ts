@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Unlicense
+
 import type { EmitControl, Emitter, SupportedOptions, UntypedListener } from "./types.js";
 
 type ListenerWithMetadata<Listener> = {

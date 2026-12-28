@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Unlicense
+
 import { Eventlet } from "eventlet";
 import { EventEmitter } from "events";
 
