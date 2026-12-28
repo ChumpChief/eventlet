@@ -1,7 +1,16 @@
+# SPDX-License-Identifier: Unlicense
+
 packages:
   - build/**/*
   - packages/**/*
   - examples
 
-onlyBuiltDependencies:
-  - nx
+# Both scripts are effectively no-ops in this repo (@parcel/watcher only
+# builds from source when npm_config_build_from_source is set; nx's
+# postinstall only refreshes an Nx Cloud client we do not use), so they
+# are explicitly denied rather than left unapproved (which pnpm errors on).
+allowBuilds:
+  "@parcel/watcher": false
+  nx: false
+
+hoist: false
