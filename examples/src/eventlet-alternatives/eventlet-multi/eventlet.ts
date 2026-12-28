@@ -71,7 +71,6 @@ export class MultiEventlet<MultiListener extends MultiListenerType> implements M
 
     public readonly add = <EventName extends keyof MultiListener>(eventName: EventName, listener: MultiListener[EventName], options: SupportedOptions = { once: false }) => {
         this.eventletRegistry[eventName] ??= new Eventlet();
-        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
         const eventlet = this.eventletRegistry[eventName]!;
         eventlet.add(listener, options);
     };

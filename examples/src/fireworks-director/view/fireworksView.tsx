@@ -70,7 +70,6 @@ export const FireworksView: FC<FireworksViewProps> = ({ fireworksDirector }) => 
         if (canvasElem === null) {
             return undefined;
         }
-        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
         const context = canvasElem.getContext("2d")!;
         // Make up positive
         context.translate(0, canvasElem.height);

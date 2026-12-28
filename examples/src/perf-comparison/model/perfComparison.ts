@@ -28,7 +28,6 @@ export class PerfComparison {
 
         const phase2StartTime = Date.now();
         for (let i = 0; i < ITERATION_COUNT; i++) {
-            // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
             eventEmitter.on(eventName, listeners[i]!);
         }
         const phase2EndTime = Date.now();
@@ -40,7 +39,6 @@ export class PerfComparison {
         // an array splice for each removal.
         // for (let i = ITERATION_COUNT - 1; i >= 0; i--) {
         for (let i = 0; i < ITERATION_COUNT; i++) {
-            // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
             eventEmitter.off(eventName, listeners[i]!);
         }
         const phase3EndTime = Date.now();
@@ -66,7 +64,6 @@ export class PerfComparison {
 
         const phase2StartTime = Date.now();
         for (let i = 0; i < ITERATION_COUNT; i++) {
-            // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
             eventEmitter.add(listeners[i]!);
         }
         const phase2EndTime = Date.now();
@@ -76,7 +73,6 @@ export class PerfComparison {
         const phase3StartTime = Date.now();
         // for (let i = ITERATION_COUNT - 1; i >= 0; i--) {
         for (let i = 0; i < ITERATION_COUNT; i++) {
-            // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
             eventEmitter.remove(listeners[i]!);
         }
         const phase3EndTime = Date.now();
@@ -104,7 +100,6 @@ export class PerfComparison {
 
         eventEmitter.off(eventName, eventListener);
         for (let i = 0; i < ITERATION_COUNT; i++) {
-            // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
             eventEmitter.on(eventName, listeners[i]!);
         }
 
@@ -135,7 +130,6 @@ export class PerfComparison {
 
         eventlet.remove(eventListener);
         for (let i = 0; i < ITERATION_COUNT; i++) {
-            // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
             eventlet.add(listeners[i]!);
         }
 
