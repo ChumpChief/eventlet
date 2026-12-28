@@ -6,12 +6,10 @@ import { createRoot } from "react-dom/client";
 import { FireworksDirector } from "./model/index.js";
 import { FireworksView } from "./view/index.js";
 
-const start = (): void => {
-    const fireworksDirector = new FireworksDirector();
+const fireworksDirector = new FireworksDirector();
+const appRootDiv = document.createElement("div");
+appRootDiv.classList.add("app-root");
+const reactRoot = createRoot(appRootDiv);
+reactRoot.render(createElement(FireworksView, { fireworksDirector }));
 
-    const contentDiv = document.getElementById("content") as HTMLDivElement;
-    const reactRoot = createRoot(contentDiv);
-    reactRoot.render(createElement(FireworksView, { fireworksDirector }));
-};
-
-start();
+document.body.append(appRootDiv);
