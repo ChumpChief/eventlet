@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Unlicense
 
-import { Eventlet } from "eventlet";
 import { EventEmitter } from "events";
+
+import { Eventlet } from "eventlet";
 
 const ITERATION_COUNT = 100_000;
 const MANY_EMIT_ITERATION_COUNT = 10;
