@@ -2,8 +2,12 @@
     "name": "eventlet",
     "version": "0.1.0",
     "description": "A minimal typed event library",
-    "main": "built/index.js",
-    "types": "built/index.d.ts",
+    "exports": {
+        ".": {
+            "types": "./built/index.d.ts",
+            "default": "./built/index.js"
+        }
+    },
     "sideEffects": false,
     "scripts": {
         "build": "tsc",
@@ -21,12 +25,12 @@
     "license": "Unlicense",
     "type": "module",
     "devDependencies": {
-        "@jest/globals": "^30.0.4",
-        "eslint": "^9.30.1",
+        "@jest/globals": "^30.5.2",
+        "eslint": "^10.17.0",
         "eslint-config-shared": "workspace:*",
-        "jest": "^30.0.4",
+        "jest": "^30.5.2",
         "tsconfig-shared": "workspace:*",
-        "typescript": "^5.8.3"
+        "typescript": "^7.1.2"
     },
     "repository": {
         "type": "git",

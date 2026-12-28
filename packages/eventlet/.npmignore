@@ -1,6 +1,5 @@
 .DS_Store
-eslint.config.js
+eslint.config.mjs
 tsconfig.json
-src/
+src/**/test/
 built/**/test/
-*.map
