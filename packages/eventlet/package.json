@@ -24,6 +24,7 @@
     "author": "Matt Rakow",
     "license": "Unlicense",
     "type": "module",
+    "dependencies": {},
     "devDependencies": {
         "@jest/globals": "^30.5.2",
         "eslint": "^10.17.0",
