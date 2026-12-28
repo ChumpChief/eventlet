@@ -11,13 +11,14 @@ export type CircleViewProps = {
 export const CircleView: FC<CircleViewProps> = ({ observableColor }) => {
     const [circleColor, setCircleColor] = useState<string>(observableColor.colorString);
     // We need a consistent function reference to unregister with later
-    const onColorChangeRef = useRef(() => {
+    const onColorChangedRef = useRef(() => {
         setCircleColor(observableColor.colorString);
     });
     useEffect(() => {
-        observableColor.colorChanged.add(onColorChangeRef.current);
+        const onColorChanged = onColorChangedRef.current;
+        observableColor.colorChanged.add(onColorChanged);
         return () => {
-            observableColor.colorChanged.remove(onColorChangeRef.current);
+            observableColor.colorChanged.remove(onColorChanged);
         };
     }, [observableColor]);
     return (
@@ -34,10 +35,10 @@ export const CircleView: FC<CircleViewProps> = ({ observableColor }) => {
                 }
             >
             </div>
-            <button onClick={ () => { observableColor.colorChanged.add(onColorChangeRef.current); } }>
+            <button onClick={ () => { observableColor.colorChanged.add(onColorChangedRef.current); } }>
                 Start listening to hue changes
             </button>
-            <button onClick={ () => { observableColor.colorChanged.remove(onColorChangeRef.current); } }>
+            <button onClick={ () => { observableColor.colorChanged.remove(onColorChangedRef.current); } }>
                 Stop listening to hue changes
             </button>
         </div>
