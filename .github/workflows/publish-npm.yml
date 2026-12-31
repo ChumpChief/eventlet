@@ -47,7 +47,7 @@ jobs:
           install: false
       - name: Install dependencies
         run: |
-          pnpm i
+          pnpm install --frozen-lockfile
       # We don't need to run CI prior to computing dist tags, we'll do that in the publish step
       - name: Compute dist tags
         id: compute_dist_tags
@@ -128,7 +128,7 @@ jobs:
       # Doesn't hurt to have an extra layer of validation before publishing too.
       - name: Install dependencies
         run: |
-          pnpm i
+          pnpm install --frozen-lockfile
       - name: Run CI checks
         # Note that we must use the run verb, as pnpm ci is reserved.
         run: |

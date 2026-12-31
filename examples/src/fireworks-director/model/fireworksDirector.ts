@@ -18,7 +18,7 @@ const getPhysicsClock = () => {
     // If we haven't started the clock yet, do so.
     if (requestId === undefined) {
         // TODO: Better typing
-        let lastTime: number = document.timeline.currentTime as number;
+        let lastTime = document.timeline.currentTime as number;
         const tickPhysics = (currentTime: number) => {
             const elapsedTimeMs = currentTime - lastTime;
 

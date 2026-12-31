@@ -72,7 +72,7 @@ jobs:
           install: false
       - name: Install dependencies
         run: |
-          pnpm i
+          pnpm install --frozen-lockfile
       - name: Generate app token
         id: generate_app_token
         uses: actions/create-github-app-token@v3.3.0

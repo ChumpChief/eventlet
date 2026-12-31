@@ -106,6 +106,7 @@ export const tseslintConfigs = [
             // "no-magic-numbers": "off", // Disable for @typescript-eslint/no-magic-numbers
             // "@typescript-eslint/no-magic-numbers": "error",
             // "@typescript-eslint/no-meaningless-void-operator": "error", // Enabled in strict
+            "@typescript-eslint/no-misleading-return-type": "error",
             // "@typescript-eslint/no-misused-new": "error", // Enabled in recommended
             // "@typescript-eslint/no-misused-promises": "error", // Enabled in recommended
             // "@typescript-eslint/no-misused-spread": "error", // Enabled in strict
@@ -128,6 +129,7 @@ export const tseslintConfigs = [
             // "@typescript-eslint/no-unnecessary-parameter-property-assignment": "error",
             // "@typescript-eslint/no-unnecessary-qualifier": "error",
             // "@typescript-eslint/no-unnecessary-template-expression": "error", // Enabled in strict
+            // "@typescript-eslint/no-unnecessary-type-annotations": "error", // Enabled in strict
             // "@typescript-eslint/no-unnecessary-type-arguments": "error", // Enabled in strict
             // "@typescript-eslint/no-unnecessary-type-assertion": "error", // Enabled in recommended
             // "@typescript-eslint/no-unnecessary-type-constraint": "error", // Enabled in recommended
@@ -142,6 +144,7 @@ export const tseslintConfigs = [
             // "@typescript-eslint/no-unsafe-enum-comparison": "error", // Enabled in recommended
             // "@typescript-eslint/no-unsafe-function-type": "error", // Enabled in recommended
             // "@typescript-eslint/no-unsafe-member-access": "error", // Enabled in recommended
+            // "@typescript-eslint/no-unsafe-never": "error", // Enabled in strict
             "@typescript-eslint/no-unsafe-operand": "error",
             // "@typescript-eslint/no-unsafe-return": "error", // Enabled in recommended
             // "@typescript-eslint/no-unsafe-type-assertion": "error",
@@ -175,6 +178,7 @@ export const tseslintConfigs = [
             // "@typescript-eslint/only-throw-error": "error", // Enabled in recommended
             // "@typescript-eslint/parameter-properties": "error",
             // "@typescript-eslint/prefer-as-const": "error", // Enabled in recommended
+            "@typescript-eslint/prefer-at": "error",
             "prefer-destructuring": "off", // Disable for @typescript-eslint/prefer-destructuring
             "@typescript-eslint/prefer-destructuring": "error",
             // "@typescript-eslint/prefer-enum-initializers": "error",
@@ -199,6 +203,8 @@ export const tseslintConfigs = [
             // "@typescript-eslint/require-array-sort-compare": "error",
             // "require-await": "off", // Disable for @typescript-eslint/require-await
             // "@typescript-eslint/require-await": "error", // Enabled in recommended
+            // "@typescript-eslint/require-types-exports": "error",
+            // "@typescript-eslint/restrict-comparison-operands": "error", // Enabled in strict
             // "@typescript-eslint/restrict-plus-operands": "error", // Enabled in recommended
             "@typescript-eslint/restrict-template-expressions": ["error", {
                 allowBoolean: true,
