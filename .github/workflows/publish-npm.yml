@@ -1,11 +1,12 @@
 # SPDX-License-Identifier: Unlicense
 
 # Workflow assumes:
-# - Repository variables and secrets:
-#   - secrets.NPM_AUTH_TOKEN
-#   - Note: would prefer to put these in an environment requiring approval, but this then requires
-#     each individual job to be approved which is too annoying.  See:
-#     https://github.com/orgs/community/discussions/14417#discussioncomment-2904984
+# - npm trusted publishing (OIDC) is configured for each published package on
+#   npmjs.com, pointing at this workflow (owner, repo, and workflow filename).
+#   See: https://docs.npmjs.com/trusted-publishers
+# - Note: would prefer to put the publish in an environment requiring approval, but
+#   this then requires each individual job to be approved which is too annoying.
+#   See: https://github.com/orgs/community/discussions/14417#discussioncomment-2904984
 
 name: Publish to NPM
 
@@ -13,6 +14,7 @@ run-name: Publish ${{ inputs.releaseTag }}${{ inputs.dryRun && ' (dry run)' || '
 
 permissions:
   contents: write
+  id-token: write
   pull-requests: write
 
 on:
@@ -136,20 +138,6 @@ jobs:
       - name: Publish to NPM${{ inputs.dryRun && ' (dry run)' || '' }}
         id: publish_to_npm
         uses: actions/github-script@v9.0.0
-        env:
-          # Configure registry auth for pnpm.  The registry-wide "@" entry
-          # applies the token to all packages regardless of scope, so this
-          # stays generic for reuse in other projects.  Note that pnpm ignores
-          # NODE_AUTH_TOKEN unless a registry is configured in a user-level
-          # .npmrc, and pnpm >= 11.10 is required for _auth.
-          pnpm_config__auth: |
-            {
-              "https://registry.npmjs.org": {
-                "@": {
-                  "authToken": ${{ toJSON(secrets.NPM_AUTH_TOKEN) }}
-                }
-              }
-            }
         with:
           script: |
             const { versionedLatestTag } = ${{ needs.compute_dist_tags.outputs.computedDistTags }}
@@ -166,16 +154,6 @@ jobs:
       - name: Add latest tags${{ inputs.dryRun && ' (dry run)' || '' }}
         id: add_latest_tags
         uses: actions/github-script@v9.0.0
-        env:
-          # Same auth config as the publish step; pnpm dist-tag needs it too.
-          pnpm_config__auth: |
-            {
-              "https://registry.npmjs.org": {
-                "@": {
-                  "authToken": ${{ toJSON(secrets.NPM_AUTH_TOKEN) }}
-                }
-              }
-            }
         with:
           script: |
             const { packagesToPublish } = ${{ needs.compute_dist_tags.outputs.computedDistTags }}
