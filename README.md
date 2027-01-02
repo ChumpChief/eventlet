@@ -118,3 +118,7 @@ This repo is opinionated about its technology choices.  Specifically:
 * Trunk-based development (optionally with release branches)
 * Synchronized version numbers across packages
 * MacOS/Linux development environment
+
+## License
+
+Packages are licensed under the Unlicense unless otherwise noted in their respective directories.
